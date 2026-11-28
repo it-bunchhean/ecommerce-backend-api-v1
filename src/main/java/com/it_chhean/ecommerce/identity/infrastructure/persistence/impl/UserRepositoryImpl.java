@@ -51,4 +51,5 @@ public class UserRepositoryImpl implements UserRepository {
     public boolean existsByEmail(String email) {
         return false;
     }
+
 }

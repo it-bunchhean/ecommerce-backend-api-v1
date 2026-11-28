@@ -45,4 +45,5 @@ public abstract class BaseEntity {
     protected void onUpdated() {
         updatedAt = LocalDateTime.now();
     }
+
 }

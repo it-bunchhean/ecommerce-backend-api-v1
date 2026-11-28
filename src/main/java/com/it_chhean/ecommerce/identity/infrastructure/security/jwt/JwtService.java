@@ -25,38 +25,52 @@ public class JwtService {
 
     private final SecretKey signingKey;
     private final long expirationMs;
+    private final long refreshTokenExpiration;
 
     public JwtService(
             @Value("${security.jwt.secret-key}") String base64Secret,
-            @Value("${security.jwt.expiration-time}") long expirationMs
+            @Value("${security.jwt.expiration-time}") long expirationMs,
+            @Value("${refresh.expiry-date}") long refreshTokenExpiration
     ) {
         if (expirationMs <= 0) {
             throw new IllegalArgumentException("security.jwt.expiration-time must be greater than 0");
         }
         this.signingKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(base64Secret));
         this.expirationMs = expirationMs;
-    }
-
-    public String generateToken(UserDetails userDetails) {
-        return generateToken(Map.of(), userDetails);
+        this.refreshTokenExpiration = refreshTokenExpiration;
     }
 
     public String generateToken(Map<String, Object> extractClaims, UserDetails userDetails) {
         Instant now = Instant.now();
+
+        Instant expiration = now.plusMillis(expirationMs);
         return Jwts.builder()
-                .claims(new HashMap<>(extractClaims))
+                .claims(extractClaims != null ? new HashMap<>(extractClaims) : new HashMap<>())
                 .subject(userDetails.getUsername())
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plusMillis(expirationMs)))
+                .expiration(Date.from(expiration))
                 .signWith(signingKey, Jwts.SIG.HS256)
                 .compact();
+    }
+
+    public boolean isRefreshTokenValid(String token) {
+        try {
+            Claims claims = extractAllClaims(token);
+
+            return "refresh".equals(
+                    claims.get("token_type", String.class)
+            ) && claims.getExpiration().after(new Date());
+
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
     }
 
     public long getExpirationTime() {
         return expirationMs;
     }
 
-    public String extractusernam(String token) {
+    public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
@@ -64,13 +78,15 @@ public class JwtService {
         return claimsResolver.apply(extractAllClaims(token));
     }
 
-    // return true only if the signature is valid, the token is not expired
     public boolean isTokenValid(String token, UserDetails userDetails) {
         try {
             Claims claims = extractAllClaims(token);
-            return userDetails.getUsername().equals(claims.getSubject());
-        } catch (JwtException | IllegalArgumentException e) {
-            log.debug("Rejected invalid Jwt: {}", e.getMessage());
+
+            return userDetails.getUsername().equals(claims.getSubject())
+                    && claims.getExpiration().after(new Date());
+
+        } catch (JwtException | IllegalArgumentException e){
+            log.debug("Rejected invalid jwt: {}", e.getMessage());
             return false;
         }
     }

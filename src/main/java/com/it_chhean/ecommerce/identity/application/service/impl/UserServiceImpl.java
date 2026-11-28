@@ -5,7 +5,7 @@ import com.it_chhean.ecommerce.common.exception.ResourceNotFoundException;
 import com.it_chhean.ecommerce.identity.application.dto.request.LoginRequest;
 import com.it_chhean.ecommerce.identity.application.dto.request.RegisterRequest;
 import com.it_chhean.ecommerce.identity.application.dto.response.UserResponse;
-import com.it_chhean.ecommerce.identity.application.service.AuthService;
+import com.it_chhean.ecommerce.identity.application.service.UserService;
 import com.it_chhean.ecommerce.identity.domain.model.User;
 import com.it_chhean.ecommerce.identity.domain.model.Role;
 import com.it_chhean.ecommerce.identity.domain.model.UserProfile;
@@ -16,12 +16,12 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class AuthServiceImpl implements AuthService {
+public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
 
-    public AuthServiceImpl(UserRepository userRepository, RoleRepository roleRepository) {
+    public UserServiceImpl(UserRepository userRepository, RoleRepository roleRepository) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
     }

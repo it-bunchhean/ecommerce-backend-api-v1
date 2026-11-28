@@ -28,10 +28,6 @@ public class User {
         this.roles = roles != null ? new HashSet<>(roles) : new HashSet<>();
     }
 
-    /**
-     * Domain Factory Methods
-     */
-
     // Factory method for creating a brand new registration sign-up state
     public static User register( String username, String email, String passwordHash,  Role defaultRole) {
         Objects.requireNonNull(defaultRole, "A user must be assigned a valid default role.");

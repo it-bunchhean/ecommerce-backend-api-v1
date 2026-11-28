@@ -2,7 +2,7 @@ package com.it_chhean.ecommerce.identity.infrastructure.controller;
 
 import java.net.URI;
 
-import com.it_chhean.ecommerce.identity.application.service.AuthService;
+import com.it_chhean.ecommerce.identity.application.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,9 +17,9 @@ import jakarta.validation.Valid;
 @RequestMapping("auth")
 public class AuthController {
 
-    private final AuthService authService;
+    private final UserService authService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(UserService authService) {
         this.authService = authService;
     }
 

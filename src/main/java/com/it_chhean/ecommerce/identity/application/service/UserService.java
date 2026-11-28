@@ -6,7 +6,8 @@ import com.it_chhean.ecommerce.identity.application.dto.response.UserResponse;
 
 import java.util.List;
 
-public interface AuthService {
+public interface UserService {
+
     UserResponse registerUseCase(RegisterRequest request);
     UserResponse loginUseCase(LoginRequest request);
 
@@ -17,4 +18,5 @@ public interface AuthService {
     UserResponse findById(Long id);
     List<UserResponse> findAllUsers();
     void deleteUser(Long id);
+
 }
