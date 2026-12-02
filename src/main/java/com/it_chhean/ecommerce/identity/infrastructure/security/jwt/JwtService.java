@@ -40,7 +40,7 @@ public class JwtService {
         this.refreshTokenExpiration = refreshTokenExpiration;
     }
 
-    public String geneateToken(UserDetails userDetails) {
+    public String generateToken(UserDetails userDetails) {
         return generateToken(Map.of(), userDetails);
     }
 

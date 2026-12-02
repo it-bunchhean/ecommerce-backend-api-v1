@@ -14,4 +14,6 @@ public interface SpringDataRefreshTokenRepository extends JpaRepository<RefreshT
     @Query("update RefreshTokenJpaEntity t set t.revoked = true " +
             "where t.user.id = :userId and t.revoked = false")
     void revokeAllByUserId(@Param("userId") Long userId);
+
+    void deleteByUserId(Long userId);
 }

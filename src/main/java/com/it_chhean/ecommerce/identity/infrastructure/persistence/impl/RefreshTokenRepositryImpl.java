@@ -36,4 +36,14 @@ public class RefreshTokenRepositryImpl implements RefreshTokenRepository {
     public void revokeAllByUserId(Long userId) {
         refreshTokenRepository.revokeAllByUserId(userId);
     }
+
+    @Override
+    public void deleteByUserId(Long userId) {
+        refreshTokenRepository.deleteByUserId(userId);
+    }
+
+    @Override
+    public void flush() {
+        refreshTokenRepository.flush();
+    }
 }

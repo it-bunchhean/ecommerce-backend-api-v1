@@ -1,12 +1,13 @@
 package com.it_chhean.ecommerce.identity.application.service;
 
-import com.it_chhean.ecommerce.identity.application.dto.response.RefreshTokenResponse;
+import com.it_chhean.ecommerce.identity.application.dto.IssuedRefreshToken;
+import com.it_chhean.ecommerce.identity.application.dto.response.AuthResponse;
 
 public interface RefreshTokenService {
 
-    RefreshTokenResponse refresh(String rawRefreshToken);
+    AuthResponse refresh(String rawRefreshToken);
 
-    String createForUser(Long userId);          // used by login, returns the raw token
+    IssuedRefreshToken createForUser(Long userId);
 
     void logout(String rawRefreshToken);
 

@@ -1,8 +1,11 @@
 package com.it_chhean.ecommerce.identity.application.service.impl;
 
+import com.it_chhean.ecommerce.common.exception.InvalidRefreshTokenException;
 import com.it_chhean.ecommerce.common.utils.TokenGenerator;
 import com.it_chhean.ecommerce.common.utils.TokenHasher;
-import com.it_chhean.ecommerce.identity.application.dto.response.RefreshTokenResponse;
+import com.it_chhean.ecommerce.identity.application.dto.IssuedRefreshToken;
+import com.it_chhean.ecommerce.identity.application.dto.JwtProperties;
+import com.it_chhean.ecommerce.identity.application.dto.response.AuthResponse;
 import com.it_chhean.ecommerce.identity.application.service.RefreshTokenService;
 import com.it_chhean.ecommerce.identity.domain.model.RefreshToken;
 import com.it_chhean.ecommerce.identity.domain.model.User;
@@ -27,7 +30,8 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserRepository userRepository;
     private final JwtService jwtService;
-    private final Clock clock;
+    private final JwtProperties jwtProperties;
+    private Clock clock;
 
     @Value("${security.jwt.refresh-token-expiration:10d}")
     private Duration refreshTtl;
@@ -37,37 +41,40 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 
     @Override
     @Transactional
-    public String createForUser(Long userId) {
+    public IssuedRefreshToken createForUser(Long userId) {
+        refreshTokenRepository.deleteByUserId(userId);
+        refreshTokenRepository.flush();
+
         Instant now = Instant.now(clock);
-
         String rawToken = TokenGenerator.secureRandom();
-        RefreshToken token = RefreshToken.issue(userId, TokenHasher.sha256(rawToken), now, refreshTtl);
 
-        refreshTokenRepository.save(token);
-        return rawToken;                          // only time the raw value exists
+        RefreshToken saved = refreshTokenRepository.save(
+                RefreshToken.issue(userId, TokenHasher.sha256(rawToken), now,
+                        jwtProperties.refreshTokenExpiration()));
+
+        return new IssuedRefreshToken(rawToken, saved.getExpiryAt());
     }
 
     @Override
-    @Transactional(noRollbackFor = RuntimeException.class)
-    public RefreshTokenResponse refresh(String rawRefreshToken) {
+    @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
+    public AuthResponse refresh(String rawRefreshToken) {
         Instant now = Instant.now(clock);
 
         RefreshToken current = refreshTokenRepository
                 .findByTokenHash(TokenHasher.sha256(rawRefreshToken))
-                .orElseThrow(RuntimeException::new);
+                .orElseThrow(InvalidRefreshTokenException::new);
 
-        // Reuse detection: a revoked token being presented again is suspicious
         if (current.isRevoked()) {
             refreshTokenRepository.revokeAllByUserId(current.getUserId());
-            throw new RuntimeException();
+            throw new InvalidRefreshTokenException();
         }
 
         if (current.isExpired(now)) {
-            throw new RuntimeException();
+            throw new InvalidRefreshTokenException();
         }
 
         User user = userRepository.findById(current.getUserId())
-                .orElseThrow(RuntimeException::new);
+                .orElseThrow(InvalidRefreshTokenException::new);
 
         current.revoke();
         refreshTokenRepository.save(current);
@@ -78,9 +85,9 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 
         UserDetails userDetails = new CustomUserDetails(user);
 
-        String accessToken = jwtService.geneateToken(userDetails);
+        String accessToken = jwtService.generateToken(userDetails);
 
-        return RefreshTokenResponse.of(accessToken, newRaw, accessTtl.toSeconds(), saved.getExpiryAt());
+        return AuthResponse.of(accessToken, newRaw, accessTtl.toSeconds(), saved.getExpiryAt());
     }
 
     @Override

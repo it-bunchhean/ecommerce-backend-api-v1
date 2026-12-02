@@ -52,4 +52,9 @@ public class UserRepositoryImpl implements UserRepository {
         return false;
     }
 
+    @Override
+    public boolean existsByUsername(String username) {
+        return false;
+    }
+
 }
