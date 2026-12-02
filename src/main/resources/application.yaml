@@ -42,11 +42,8 @@ spring:
   flyway: 
     enabled: true
     locations: classpath:db/migration
-
 security:
   jwt:
     secret-key: ${JWT_SECRET}
-    expiration-time: ${JWT_EXPIRATION:900000}
-
-refresh:
-  expiry-date: 900000
+    access-token-expiration: ${JWT_ACCESS_EXPIRATION:15m}
+    refresh-token-expiration: ${JWT_REFRESH_EXPIRATION:30d}

@@ -1,6 +1,5 @@
 package com.it_chhean.ecommerce.identity.infrastructure.persistence.jpa;
 
-
 import com.it_chhean.ecommerce.identity.domain.model.RefreshToken;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -61,15 +60,4 @@ public class RefreshTokenJpaEntity {
         return e;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof RefreshTokenJpaEntity other)) return false;
-        return id != null && id.equals(other.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return getClass().hashCode();
-    }
 }

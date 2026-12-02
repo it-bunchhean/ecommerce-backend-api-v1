@@ -29,8 +29,8 @@ public class JwtService {
 
     public JwtService(
             @Value("${security.jwt.secret-key}") String base64Secret,
-            @Value("${security.jwt.expiration-time}") long expirationMs,
-            @Value("${refresh.expiry-date}") long refreshTokenExpiration
+            @Value("${security.jwt.access-token-expiration}") long expirationMs,
+            @Value("${security.jwt.refresh-token-expiration}") long refreshTokenExpiration
     ) {
         if (expirationMs <= 0) {
             throw new IllegalArgumentException("security.jwt.expiration-time must be greater than 0");
@@ -38,6 +38,10 @@ public class JwtService {
         this.signingKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(base64Secret));
         this.expirationMs = expirationMs;
         this.refreshTokenExpiration = refreshTokenExpiration;
+    }
+
+    public String geneateToken(UserDetails userDetails) {
+        return generateToken(Map.of(), userDetails);
     }
 
     public String generateToken(Map<String, Object> extractClaims, UserDetails userDetails) {

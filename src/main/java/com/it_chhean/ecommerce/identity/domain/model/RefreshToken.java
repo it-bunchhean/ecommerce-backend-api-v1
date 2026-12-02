@@ -1,5 +1,6 @@
 package com.it_chhean.ecommerce.identity.domain.model;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 
