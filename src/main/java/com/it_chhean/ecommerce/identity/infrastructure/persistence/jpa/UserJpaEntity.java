@@ -5,53 +5,49 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.it_chhean.ecommerce.identity.domain.model.UserStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.ToString;
 
 @Entity
-@Table(name = "tbl_users")
+@Table(name = "users")
 @Getter
 @Setter
-@ToString
 public class UserJpaEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_id")
-    private Long id;
+    Long id;
 
-    @Column(name = "username", length = 250)
+    @Column(name = "username", nullable = false, unique = true, length = 250)
     private String username;
 
-    @Column(unique = true, nullable = false)
+    @Column(name = "email", nullable = false, unique = true, length = 255)
     private String email;
 
-    @Column(nullable = false)
+    @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
-    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 30)
+    private UserStatus status;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "profile_id")
     private UserProfileJpaEntity profile;
 
-    private String status;
-
-    @Column(name = "create_at")
-    private Instant createdAt;
-
     @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-        name = "user_roles",
+    @JoinTable(name = "user_roles",
         joinColumns = @JoinColumn(name = "user_id"),
-        inverseJoinColumns = @JoinColumn(name = "role_id") 
-    )
+        inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<RoleJpaEntity> roles = new HashSet<>();
 
-    // required by Jpa spec
     protected UserJpaEntity() {}
     
-    // Bidirectional Conversion methods
     public static UserJpaEntity fromDomain(com.it_chhean.ecommerce.identity.domain.model.User domainUser) {
         if (domainUser == null) return null;
 
@@ -60,7 +56,7 @@ public class UserJpaEntity {
         entity.username = domainUser.getUsername();
         entity.email = domainUser.getEmail();
         entity.passwordHash = domainUser.getPasswordHash();
-        entity.status = domainUser.getStatus().name();
+        entity.status = domainUser.getStatus();
         entity.createdAt = domainUser.getCreatedAt();
 
         entity.profile = domainUser.getProfile() != null 
@@ -89,7 +85,7 @@ public class UserJpaEntity {
                 this.email,
                 this.passwordHash,
                 domainProfile,
-                com.it_chhean.ecommerce.identity.domain.model.UserStatus.valueOf(this.status),
+                com.it_chhean.ecommerce.identity.domain.model.UserStatus.valueOf(String.valueOf(this.status)),
                 this.createdAt,
                 domainRoles
         );
