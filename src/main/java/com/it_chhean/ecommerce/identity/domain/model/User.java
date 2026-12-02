@@ -1,10 +1,13 @@
 package com.it_chhean.ecommerce.identity.domain.model;
 
 import lombok.Getter;
+import lombok.Setter;
+
 import java.time.Instant;
 import java.util.*;
 
 @Getter
+@Setter
 public class User {
 
     private final Long id;

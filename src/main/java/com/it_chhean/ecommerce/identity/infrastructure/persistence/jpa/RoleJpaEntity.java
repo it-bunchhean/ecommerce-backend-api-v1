@@ -12,7 +12,7 @@ public class RoleJpaEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     private String name;
-
+kjj
     protected RoleJpaEntity() {}
 
     public static RoleJpaEntity fromDomain(com.it_chhean.ecommerce.identity.domain.model.Role domainRole) {

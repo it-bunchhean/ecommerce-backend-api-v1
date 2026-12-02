@@ -11,11 +11,18 @@ import java.util.Optional;
  * Repo port
  * */
 public interface RoleRepository {
+
     RoleResponse save(Role role);
+
     Optional<Role> findById(Integer id);
+
     Optional<Role> findByName(String name);
+
     boolean isRoleAlreadyInUse(String role);
+
     List<Role> findAll();
+
     boolean existsById(Integer id);
+
     void delateById(Integer id);
 }
