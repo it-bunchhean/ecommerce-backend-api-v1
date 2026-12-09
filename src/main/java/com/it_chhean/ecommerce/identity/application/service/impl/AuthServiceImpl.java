@@ -13,6 +13,7 @@ import com.it_chhean.ecommerce.identity.application.service.RefreshTokenService;
 import com.it_chhean.ecommerce.identity.domain.model.Role;
 import com.it_chhean.ecommerce.identity.domain.model.User;
 import com.it_chhean.ecommerce.identity.domain.model.UserProfile;
+import com.it_chhean.ecommerce.identity.domain.repository.RefreshTokenRepository;
 import com.it_chhean.ecommerce.identity.domain.repository.RoleRepository;
 import com.it_chhean.ecommerce.identity.domain.repository.UserRepository;
 import com.it_chhean.ecommerce.identity.infrastructure.security.jwt.JwtService;
@@ -38,6 +39,7 @@ public class AuthServiceImpl implements AuthService {
     private final AuthenticationManager authenticationManager;
     private final RoleRepository roleRepository;
     private final RefreshTokenService refreshTokenService;
+    private final RefreshTokenRepository refreshTokenRepository;
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
 
@@ -47,6 +49,7 @@ public class AuthServiceImpl implements AuthService {
             AuthenticationManager authenticationManager,
             RoleRepository roleRepository,
             RefreshTokenService refreshTokenService,
+            RefreshTokenRepository refreshTokenRepository,
             JwtService jwtService,
             JwtProperties jwtProperties
     ) {
@@ -55,6 +58,7 @@ public class AuthServiceImpl implements AuthService {
         this.authenticationManager = authenticationManager;
         this.roleRepository = roleRepository;
         this.refreshTokenService = refreshTokenService;
+        this.refreshTokenRepository = refreshTokenRepository;
         this.jwtService = jwtService;
         this.jwtProperties = jwtProperties;
     }
@@ -110,6 +114,9 @@ public class AuthServiceImpl implements AuthService {
 
         User user = userRepository.findByEmail(request.email())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        refreshTokenRepository.deleteByUserId(user.getId());
+        refreshTokenRepository.flush();
 
         String accessToken = jwtService.generateToken(userDetails);
 

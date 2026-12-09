@@ -11,7 +11,7 @@ public interface RefreshTokenRepository {
 
      void revokeAllByUserId(Long userId);
 
-    void deleteByUserId(Long userId);   // new
+     void deleteByUserId(Long userId);   // new
 
-    void flush();
+     void flush();
 }
