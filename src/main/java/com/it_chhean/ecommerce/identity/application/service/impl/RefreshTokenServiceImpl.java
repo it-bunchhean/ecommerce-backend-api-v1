@@ -68,6 +68,11 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         User user = userRepository.findById(current.getUserId())
                 .orElseThrow(InvalidRefreshTokenException::new);
 
+        if (user.isSuspended()) {
+            refreshTokenRepository.revokeAllByUserId(user.getId());
+            throw new InvalidRefreshTokenException();
+        }
+
         current.revoke();
         refreshTokenRepository.save(current);
 

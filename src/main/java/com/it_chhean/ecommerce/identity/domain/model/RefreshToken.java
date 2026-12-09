@@ -4,7 +4,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 
-
 public class RefreshToken {
 
     private final Long id;              // null until persisted

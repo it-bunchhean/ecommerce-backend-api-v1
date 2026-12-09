@@ -12,5 +12,4 @@ public interface RefreshTokenService {
     void logout(String rawRefreshToken);
 
     void logoutAll(Long userId);
-
 }
