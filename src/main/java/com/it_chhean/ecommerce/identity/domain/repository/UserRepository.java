@@ -1,5 +1,6 @@
 package com.it_chhean.ecommerce.identity.domain.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.it_chhean.ecommerce.identity.application.dto.response.UserResponse;
@@ -18,8 +19,12 @@ public interface UserRepository {
 
     Optional<User> findByUsername(String username);
 
+    List<User> findAll();
+
     boolean existsByEmail(String email);
 
     boolean existsByUsername(String username);
+
+    void deleteById(Long id);
 
 }

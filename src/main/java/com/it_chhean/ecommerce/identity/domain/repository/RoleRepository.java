@@ -24,5 +24,5 @@ public interface RoleRepository {
 
     boolean existsById(Integer id);
 
-    void delateById(Integer id);
+    void deleteById(Integer id);
 }

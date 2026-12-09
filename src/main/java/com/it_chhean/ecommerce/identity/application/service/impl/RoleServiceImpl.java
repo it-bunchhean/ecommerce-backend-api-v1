@@ -9,9 +9,11 @@ import com.it_chhean.ecommerce.identity.domain.model.User;
 import com.it_chhean.ecommerce.identity.domain.repository.RoleRepository;
 import com.it_chhean.ecommerce.identity.domain.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class RoleServiceImpl implements RoleService {
@@ -25,6 +27,7 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
+    @Transactional
     public RoleResponse createRole(RoleRequest request) {
         if (roleRepository.isRoleAlreadyInUse(request.name())) {
             throw new IllegalArgumentException("A role name is already used.");
@@ -57,40 +60,47 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
+    @Transactional
     public void deleteRole(Integer id) {
         if (!roleRepository.existsById(id)) {
             throw new ResourceNotFoundException("Cannot delete. Role not found with ID: " + id);
         }
-        roleRepository.delateById(id);
+        roleRepository.deleteById(id);
     }
 
     @Override
+    @Transactional
     public void assignRoleToUser(Long userId, String roleName) {
         User user = findUserById(userId);
         Role role = findByName(roleName);
 
         if (user.getRoles().contains(role)) {
-            user.getRoles().add(role);
-        } else {
-            throw new ResourceNotFoundException("User already has this role assigned.");
+            throw new IllegalArgumentException("User already has this role assigned.");
         }
+
+        user.assignRole(role);
+        userRepository.save(user);
     }
 
     @Override
+    @Transactional
     public void removeRoleFromUser(Long userId, String roleName) {
         User user = findUserById(userId);
         Role role = findByName(roleName);
 
-        if (user.getRoles().contains(role)) {
-            user.getRoles().remove(role);
-        } else {
+        if (!user.getRoles().contains(role)) {
             throw new ResourceNotFoundException("User does not have this role assigned.");
         }
+
+        user.removeRole(role);
+        userRepository.save(user);
     }
 
     @Override
-    public Set<RoleResponse> getRoleBYUserId(Long userId) {
-        return Set.of();
+    public Set<RoleResponse> getRolesByUserId(Long userId) {
+        return findUserById(userId).getRoles().stream()
+                .map(RoleResponse::from)
+                .collect(Collectors.toSet());
     }
 
     private User findUserById(Long id) {

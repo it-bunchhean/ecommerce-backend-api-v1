@@ -55,14 +55,16 @@ public class UserProfile {
      */
 
     private void updateName(String firstName, String lastName) {
-        if (firstName == null || firstName.isBlank()) {
-            throw new IllegalArgumentException("First name cannot be empty");
+        this.firstName = normalizeName(firstName);
+        this.lastName = normalizeName(lastName);
+    }
+
+    private static String normalizeName(String value) {
+        if (value == null) {
+            return null;
         }
-        if (lastName == null || lastName.isBlank()) {
-            throw new IllegalArgumentException("Last name cannot be empty");
-        }
-        this.firstName = firstName;
-        this.lastName = lastName;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     private void updatePhoneNumber(String phoneNumber) {

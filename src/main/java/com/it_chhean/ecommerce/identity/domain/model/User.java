@@ -22,7 +22,7 @@ public class User {
     // Private constructor enforcing domain integrity rules
     private User(Long id, String username, String email, String passwordHash, UserProfile profile, UserStatus status, Instant createdAt, Set<Role> roles) {
         this.id = id;
-        this.username = username;
+        this.setUsername(username);
         this.setEmail(email);
         this.passwordHash = Objects.requireNonNull(passwordHash, "Password hash cannot be null");
         this.profile = profile; 

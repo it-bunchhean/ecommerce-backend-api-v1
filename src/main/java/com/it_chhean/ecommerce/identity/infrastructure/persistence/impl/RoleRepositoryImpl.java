@@ -57,7 +57,7 @@ public class RoleRepositoryImpl implements RoleRepository {
     }
 
     @Override
-    public void delateById(Integer id) {
+    public void deleteById(Integer id) {
         springDataRoleRepository.deleteById(id);
     }
 }

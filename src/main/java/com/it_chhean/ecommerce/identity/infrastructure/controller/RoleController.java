@@ -4,6 +4,7 @@ import com.it_chhean.ecommerce.identity.application.dto.request.RoleRequest;
 import com.it_chhean.ecommerce.identity.application.dto.response.RoleResponse;
 import com.it_chhean.ecommerce.identity.application.service.RoleService;
 import com.it_chhean.ecommerce.identity.domain.model.Role;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,7 +23,7 @@ public class RoleController {
     }
 
     @PostMapping
-    public ResponseEntity<RoleResponse> create(@RequestBody RoleRequest request) {
+    public ResponseEntity<RoleResponse> create(@Valid @RequestBody RoleRequest request) {
         return new ResponseEntity<>(roleService.createRole(request), HttpStatus.CREATED);
     } 
 
@@ -68,7 +69,7 @@ public class RoleController {
 
     @GetMapping("/users/{userId}")
     public ResponseEntity<Set<RoleResponse>> getRolesByUserId(@PathVariable Long userId) {
-        Set<RoleResponse> roleResponseSet = roleService.getRoleBYUserId(userId);
+        Set<RoleResponse> roleResponseSet = roleService.getRolesByUserId(userId);
         return ResponseEntity.ok(roleResponseSet);
     }
 }

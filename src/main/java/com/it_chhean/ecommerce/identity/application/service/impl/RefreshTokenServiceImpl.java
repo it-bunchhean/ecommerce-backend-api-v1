@@ -14,13 +14,11 @@ import com.it_chhean.ecommerce.identity.domain.repository.UserRepository;
 import com.it_chhean.ecommerce.identity.infrastructure.security.jwt.JwtService;
 import com.it_chhean.ecommerce.identity.infrastructure.security.user.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 
 @Service
@@ -31,13 +29,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
-    private Clock clock;
-
-    @Value("${security.jwt.refresh-token-expiration:10d}")
-    private Duration refreshTtl;
-
-    @Value("${security.jwt.access-token-expiration:15m}")
-    private Duration accessTtl;
+    private final Clock clock = Clock.systemUTC();
 
     @Override
     @Transactional
@@ -81,13 +73,18 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 
         String newRaw = TokenGenerator.secureRandom();
         RefreshToken saved = refreshTokenRepository.save(
-                RefreshToken.issue(user.getId(), TokenHasher.sha256(newRaw), now, refreshTtl));
+                RefreshToken.issue(user.getId(), TokenHasher.sha256(newRaw), now,
+                        jwtProperties.refreshTokenExpiration()));
 
         UserDetails userDetails = new CustomUserDetails(user);
 
         String accessToken = jwtService.generateToken(userDetails);
 
-        return AuthResponse.of(accessToken, newRaw, accessTtl.toSeconds(), saved.getExpiryAt());
+        return AuthResponse.of(
+                accessToken,
+                newRaw,
+                jwtProperties.accessTokenExpiration().toSeconds(),
+                saved.getExpiryAt());
     }
 
     @Override

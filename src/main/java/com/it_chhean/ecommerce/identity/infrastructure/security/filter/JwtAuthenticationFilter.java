@@ -74,6 +74,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             log.error("Jwt token is expired: {}", e.getMessage());
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.getWriter().write("Token has expired.");
+            return;
         } catch (Exception e) {
             log.error("Cannot set user authentication: {}", e.getMessage());
         }

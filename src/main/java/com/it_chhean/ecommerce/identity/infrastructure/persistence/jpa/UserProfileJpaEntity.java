@@ -23,6 +23,7 @@ public class UserProfileJpaEntity {
 
    public static UserProfileJpaEntity fromDomain(com.it_chhean.ecommerce.identity.domain.model.UserProfile domainProfile) {
        UserProfileJpaEntity entity = new UserProfileJpaEntity();
+       entity.id = domainProfile.getId();
        entity.firstName = domainProfile.getFirstName();
        entity.lastName = domainProfile.getLastName();
        entity.phoneNumber = domainProfile.getPhoneNumber();

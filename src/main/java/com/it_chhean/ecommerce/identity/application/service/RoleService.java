@@ -22,5 +22,5 @@ public interface RoleService {
     // RoleResponse updateRolePermission(Integer id, Set<Long> permission);
     void assignRoleToUser(Long userId, String roleName);
     void removeRoleFromUser(Long userId, String roleName);
-    Set<RoleResponse> getRoleBYUserId(Long userId);
+    Set<RoleResponse> getRolesByUserId(Long userId);
 }

@@ -1,11 +1,12 @@
 package com.it_chhean.ecommerce.identity.application.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.*;
 
 import java.util.Locale;
 
 public record RegisterRequest(
-        @NotBlank(message = "Email connot be blank")
+        @NotBlank(message = "Email cannot be blank")
         @Email(message = "Invalid email format")
         @Size(max = 50, message = "Email is too long")
         String email,
@@ -16,8 +17,9 @@ public record RegisterRequest(
         String username,
 
         @NotBlank(message = "Password cannot be blank")
-        @Size(max = 8, message = "Password must be at learst 8 character long")
-        String passwordHash,
+        @Size(min = 8, max = 72, message = "Password must be 8-72 characters long")
+        @JsonAlias("passwordHash")
+        String password,
 
         @Size(max = 50, message = "First name is too long")
         String firstName,

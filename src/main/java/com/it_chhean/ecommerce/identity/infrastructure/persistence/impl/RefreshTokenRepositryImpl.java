@@ -6,11 +6,13 @@ import com.it_chhean.ecommerce.identity.infrastructure.persistence.SpringDataUse
 import com.it_chhean.ecommerce.identity.infrastructure.persistence.jpa.RefreshTokenJpaEntity;
 import com.it_chhean.ecommerce.identity.infrastructure.persistence.jpa.SpringDataRefreshTokenRepository;
 import com.it_chhean.ecommerce.identity.infrastructure.persistence.jpa.UserJpaEntity;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-@Service
+@Repository
+@Transactional(readOnly = true)
 public class RefreshTokenRepositryImpl implements RefreshTokenRepository {
 
     private final SpringDataRefreshTokenRepository refreshTokenRepository;
@@ -22,6 +24,7 @@ public class RefreshTokenRepositryImpl implements RefreshTokenRepository {
     }
 
     @Override
+    @Transactional
     public RefreshToken save(RefreshToken token) {
         UserJpaEntity userRef = userRepository.getReferenceById(token.getUserId());
         return refreshTokenRepository.save(RefreshTokenJpaEntity.fromDomain(token, userRef)).toDomain();
@@ -33,16 +36,19 @@ public class RefreshTokenRepositryImpl implements RefreshTokenRepository {
     }
 
     @Override
+    @Transactional
     public void revokeAllByUserId(Long userId) {
         refreshTokenRepository.revokeAllByUserId(userId);
     }
 
     @Override
+    @Transactional
     public void deleteByUserId(Long userId) {
-        refreshTokenRepository.deleteByUserId(userId);
+        refreshTokenRepository.deleteByUser_Id(userId);
     }
 
     @Override
+    @Transactional
     public void flush() {
         refreshTokenRepository.flush();
     }

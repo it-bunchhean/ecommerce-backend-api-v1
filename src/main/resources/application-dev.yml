@@ -8,4 +8,4 @@ server:
 
 logging:
   level: 
-    org.framework: DEBUG
+    com.it_chhean: DEBUG

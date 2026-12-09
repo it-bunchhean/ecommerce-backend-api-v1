@@ -35,17 +35,15 @@ This backend powers a typical e-commerce platform: users, catalog, cart, orders,
 ## Architecture
 
 ### Data Modeling Diagram
-
-<!-- <img src="docs/ecommerce_data_modeling.png" alt="Data modeling diagram" width="600"> -->
-![Data modeling diagram](docs/ecommerce_data_modeling.png)
+![Data modeling diagram](docs/KeyShop-ERD-v2.excalidraw.png)
 
 ### Monolith Architecture Design
 
-![Monolith architecture design](docs/ecommerce_architecture_design.png)
+![Monolith architecture design](docs/KeyShop-Architecture-v2.excalidraw.png)
 
 ### Production & Deployment
 
-![Production deployment](docs/ecommerce_production_deployment.png)
+![Production deployment](docs/KeyShop-Deployment-v2.excalidraw.png)
 
 ## Tech Stack
 
@@ -85,7 +83,7 @@ This backend powers a typical e-commerce platform: users, catalog, cart, orders,
 
 ### Prerequisites
 
-- JDK 17 or newer
+- JDK 21 or newer
 - Gradle (or use the included wrapper)
 - Docker and Docker Compose
 

@@ -17,7 +17,7 @@ springdoc:
 
 spring:
   application:
-    name: backend_ecommerce
+    name: keystore-backend-api
   profile:
     activate: ${SPRING_PROFILES_ACTIVE}
   config:

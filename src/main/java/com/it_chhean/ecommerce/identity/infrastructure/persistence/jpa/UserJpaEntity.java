@@ -17,8 +17,9 @@ import lombok.Setter;
 public class UserJpaEntity {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_id")
-    Long id;
+    private Long id;
 
     @Column(name = "username", nullable = false, unique = true, length = 250)
     private String username;
@@ -72,7 +73,7 @@ public class UserJpaEntity {
     }
 
     public com.it_chhean.ecommerce.identity.domain.model.User toDomain() {
-        Set domainRoles = this.roles.stream()
+        Set<com.it_chhean.ecommerce.identity.domain.model.Role> domainRoles = this.roles.stream()
                 .map(RoleJpaEntity::toDomain)
                 .collect(Collectors.toSet());
 
@@ -85,7 +86,7 @@ public class UserJpaEntity {
                 this.email,
                 this.passwordHash,
                 domainProfile,
-                com.it_chhean.ecommerce.identity.domain.model.UserStatus.valueOf(String.valueOf(this.status)),
+                this.status,
                 this.createdAt,
                 domainRoles
         );
