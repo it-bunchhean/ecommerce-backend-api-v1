@@ -5,7 +5,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Optional;
-
 import com.it_chhean.ecommerce.common.exception.InvalidRefreshTokenException;
 import com.it_chhean.ecommerce.identity.application.dto.request.LoginRequest;
 import com.it_chhean.ecommerce.identity.application.dto.request.LogoutRequest;
@@ -107,7 +106,6 @@ public class AuthController {
                 body != null ? body.refreshToken() : null
         );
 
-        // Logout is idempotent: revoke the token when we know it, always clear the cookie.
         if (refreshToken != null) {
             refreshTokenService.logout(refreshToken);
         }
@@ -185,4 +183,5 @@ public class AuthController {
         String contextPath = request.getContextPath();
         return (contextPath == null ? "" : contextPath) + AUTH_PATH;
     }
+
 }
